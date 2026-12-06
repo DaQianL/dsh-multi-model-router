@@ -1,0 +1,98 @@
+{
+  "version": "2026-11-11b",
+  "note": "五个核心模型（MiMo 已移除）+ 一个外接生成位。移除 MiMo 后，音频输入与具身控制没有任何模型能承接，相关闸门改为 external_required。",
+  "models": {
+    "deepseek-v4.1-flash": {
+      "vendor": "DeepSeek",
+      "core": true,
+      "label": "DeepSeek V4.1 Flash",
+      "short": "DS",
+      "role": "调度 + 默认执行",
+      "price": { "in": 0.3, "out": 1.2, "unit": "usd_per_mtok", "offpeakHalf": true },
+      "can": ["text", "image_in", "tool_call", "code", "ctx_1m", "web_search"],
+      "cannot": ["audio_in", "video_in", "image_gen", "video_gen", "audio_gen", "gui_control", "3d_out"],
+      "good": ["coding", "terminal_agent", "bulk_text", "doc_qa", "long_task", "planning", "cheap"],
+      "weak": ["hallucination_control", "hard_science", "ppt_design", "visual_design"],
+      "maxTaskMinutes": 20
+    },
+    "kimi-k3.1-pro": {
+      "vendor": "Moonshot",
+      "core": true,
+      "label": "Kimi K3.1 Pro",
+      "short": "Kimi",
+      "role": "攻坚 / 长程复杂任务",
+      "price": { "in": 13, "out": 68, "unit": "cny_per_mtok", "cacheIn": 1.3 },
+      "can": ["text", "image_in", "tool_call", "code", "ctx_1m", "3d_out", "cad"],
+      "cannot": ["audio_in", "video_in", "image_gen", "video_gen", "audio_gen", "gui_control"],
+      "good": ["long_horizon", "hard_refactor", "3d", "finance", "game_engine", "doc_heavy"],
+      "weak": ["latency", "price", "cheap"],
+      "maxTaskMinutes": 120
+    },
+    "glm-5.3": {
+      "vendor": "Zhipu",
+      "core": true,
+      "label": "GLM-5.3",
+      "short": "GLM",
+      "role": "质量门禁 / 安全",
+      "price": { "in": null, "out": null, "unit": "cny_per_mtok" },
+      "can": ["text", "code", "tool_call", "security_audit", "review", "ctx_long"],
+      "cannot": ["image_in", "video_in", "audio_in", "image_gen", "gui_control", "3d_out"],
+      "good": ["code_review", "security", "refactor", "token_efficient"],
+      "weak": ["multimodal", "general_knowledge", "ppt_design"],
+      "maxTaskMinutes": 60
+    },
+    "qwen-3.8-max": {
+      "vendor": "Alibaba",
+      "core": true,
+      "label": "Qwen3.8-Max",
+      "short": "Qwen",
+      "role": "多模态 + 前端 + 办公",
+      "price": { "in": null, "out": null, "unit": "cny_per_mtok" },
+      "can": ["text", "image_in", "video_in", "tool_call", "frontend", "ctx_1m", "office", "multilingual"],
+      "cannot": ["audio_in", "image_gen", "video_gen", "gui_control", "security_audit"],
+      "good": ["frontend", "ppt", "chart", "translation", "visual_understanding", "video_in"],
+      "weak": ["security_audit", "extreme_reasoning", "cheap"],
+      "maxTaskMinutes": 60
+    },
+    "doubao-seed-2.1": {
+      "vendor": "ByteDance",
+      "core": true,
+      "label": "豆包 Seed2.1",
+      "short": "豆包",
+      "role": "操作型 Agent",
+      "price": { "in": null, "out": null, "unit": "cny_per_mtok" },
+      "can": ["text", "image_in", "video_in", "tool_call", "gui_control", "computer_use", "office"],
+      "cannot": ["audio_in", "image_gen", "3d_out", "security_audit"],
+      "good": ["gui_automation", "office_flow", "video_understanding", "delivery"],
+      "weak": ["hard_science", "deep_refactor", "cheap"],
+      "maxTaskMinutes": 60
+    },
+    "spark-x2.6": {
+      "vendor": "iFlytek",
+      "core": true,
+      "label": "讯飞星火 X2.6",
+      "short": "讯飞",
+      "role": "语音/音频通道",
+      "price": { "in": null, "out": null, "unit": "cny_per_mtok" },
+      "can": ["text", "audio_in", "audio_gen", "tool_call", "end_side"],
+      "cannot": ["video_in", "image_in", "image_gen", "gui_control", "3d_out", "security_audit"],
+      "good": ["asr", "tts", "meeting_minutes", "voice_interaction", "end_cloud"],
+      "weak": ["reasoning", "coding", "hard_science"],
+      "maxTaskMinutes": 30
+    },
+    "minimax-h3": {
+      "vendor": "MiniMax",
+      "core": false,
+      "external": true,
+      "label": "外接生成位",
+      "short": "外接",
+      "role": "生图 / 生视频 / 生音频（五个核心模型都不具备生成能力）",
+      "price": { "in": null, "out": null, "unit": "cny_per_mtok" },
+      "can": ["image_gen", "video_gen", "audio_gen"],
+      "cannot": ["text", "code", "tool_call"],
+      "good": ["image_gen", "video_gen", "audio_gen"],
+      "weak": ["reasoning", "code"],
+      "maxTaskMinutes": 10
+    }
+  }
+}

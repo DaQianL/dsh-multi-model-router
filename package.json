@@ -1,0 +1,67 @@
+﻿{
+  "name": "dsh-multi-model-router",
+  "version": "1.2.0",
+  "type": "module",
+  "description": "Suanzishu: idea-to-project pipeline (requirement, plan, parallel implementation, review, rework) on top of multi-model routing with hard gates, gears, a session mode switch, a live running bar, and a local console.",
+  "license": "MIT",
+  "author": "dsh-multi-model-router contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DaQianL/dsh-multi-model-router.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DaQianL/dsh-multi-model-router/issues"
+  },
+  "homepage": "https://github.com/DaQianL/dsh-multi-model-router#readme",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "daemon.mjs",
+    "voice.mjs",
+    "media.mjs",
+    "chat.mjs",
+    "pipeline.mjs",
+    "console.html",
+    "cordis.patch.yml",
+    "core/*.mjs",
+    "core/*.json",
+    "core/*.md",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "dsh-bundle",
+    "multi-model",
+    "router",
+    "orchestration",
+    "llm",
+    "orchestrator"
+  ]
+}

@@ -1,0 +1,3 @@
+- insert:
+    - id: multi-model-router
+      name: dsh-multi-model-router

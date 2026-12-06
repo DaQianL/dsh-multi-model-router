@@ -1,0 +1,98 @@
+{
+  "version": "1.1",
+  "updated": "2026-11-11",
+  "syntax": "gitignore 风格：** 跨目录、* 单层、! 表示排除（后写覆盖先写）、/ 开头锚定根目录",
+  "exclude": [
+    "**/vendor/**",
+    "**/third_party/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/generated/**",
+    "**/__generated__/**",
+    "*.min.js",
+    "*.min.css",
+    "*.map"
+  ],
+  "note": "exclude 是全局白名单：这些目录整块跳过，不参与任何分类判定。第三方与生成物不该触发评审升档。",
+  "note": "命中任意一条，评审强度自动升级一档，且评审人固定为 GLM-5.3。新增类别直接追加，不需要改代码。",
+  "categories": {
+    "auth": {
+      "label": "认证与权限",
+      "severity": "high",
+      "patterns": [
+        "**/auth/**",
+        "login*",
+        "session*",
+        "oauth*",
+        "jwt*",
+        "**/sso/**",
+        "**/acl/**",
+        "permission*",
+        "!**/*.md"
+      ],
+      "why": "鉴权逻辑出错等于门没锁，测试覆盖往往不足"
+    },
+    "secrets": {
+      "label": "密钥与凭证",
+      "severity": "critical",
+      "patterns": [".env*", "*.pem", "*.key", "credentials*", "secrets*", "*.p12", "*.jks", "!*example*"],
+      "why": "泄露不可逆，必须人工与 GLM 双重确认"
+    },
+    "payments": {
+      "label": "支付与计费",
+      "severity": "critical",
+      "patterns": ["**/payment*/**", "**/billing*/**", "**/invoice*/**", "**/refund*/**", "**/checkout*/**", "!**/*.md"],
+      "why": "金额相关错误直接造成资损"
+    },
+    "data": {
+      "label": "数据与迁移",
+      "severity": "high",
+      "patterns": [
+        "**/migrations/**",
+        "**/migrate/**",
+        "*.prisma",
+        "*.sql",
+        "seed*",
+        "!**/fixtures/**",
+        "!**/testdata/**",
+        "!**/__snapshots__/**"
+      ],
+      "why": "破坏性变更难以回滚；测试夹具里的 SQL 不应误判"
+    },
+    "public_api": {
+      "label": "对外接口",
+      "severity": "high",
+      "patterns": ["**/api/**", "**/routes/**", "openapi*", "*.proto", "**/graphql/**", "!**/*.md"],
+      "why": "契约变更会打断调用方"
+    },
+    "infra": {
+      "label": "基础设施与发布",
+      "severity": "high",
+      "patterns": [
+        "**/.github/workflows/**",
+        ".gitlab-ci.yml",
+        "Dockerfile*",
+        "docker-compose*",
+        "**/k8s/**",
+        "**/terraform/**",
+        "**/helm/**"
+      ],
+      "why": "影响部署与回滚通道"
+    },
+    "deps": {
+      "label": "依赖与锁文件",
+      "severity": "medium",
+      "patterns": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "package-lock.json",
+        "yarn.lock",
+        "requirements.txt",
+        "go.mod",
+        "Cargo.toml"
+      ],
+      "why": "供应链风险与构建可复现性"
+    }
+  }
+}

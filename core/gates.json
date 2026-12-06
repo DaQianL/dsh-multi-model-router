@@ -1,0 +1,144 @@
+{
+  "version": "2.0",
+  "policy": {
+    "defaultOwner": "deepseek-v4.1-flash",
+    "unknownBinary": "manual_review",
+    "secretMatch": "deny_then_review",
+    "maxHardGates": 10,
+    "note": "硬闸门只做可机检的判定；语义类留给软规则。检测不到兜底给 defaultOwner 并标记 unhandled。"
+  },
+  "gears": {
+    "turbo": {
+      "label": "极速",
+      "maxWorkers": 6,
+      "race": true,
+      "selfBudget": { "attempts": 1, "minutes": 2 },
+      "defaultOwner": "deepseek-v4.1-flash",
+      "allowStrongModel": true,
+      "review": "tests_only",
+      "reviewModel": null,
+      "retries": 1,
+      "cache": "on",
+      "fastPath": true,
+      "economyWhitelist": null
+    },
+    "standard": {
+      "label": "标准",
+      "maxWorkers": 3,
+      "race": false,
+      "selfBudget": { "attempts": 2, "minutes": 5 },
+      "defaultOwner": "deepseek-v4.1-flash",
+      "allowStrongModel": "escalation",
+      "review": "targeted",
+      "reviewModel": "glm-5.3",
+      "reviewScope": ["changed_lines", "high_risk_files"],
+      "retries": 2,
+      "cache": "on",
+      "fastPath": false,
+      "economyWhitelist": null
+    },
+    "economy": {
+      "label": "经济",
+      "maxWorkers": 1,
+      "race": false,
+      "selfBudget": { "attempts": 3, "minutes": 8 },
+      "defaultOwner": "deepseek-v4.1-flash",
+      "allowStrongModel": false,
+      "review": "spot_check",
+      "reviewModel": "glm-5.3",
+      "retries": 2,
+      "cache": "forced",
+      "fastPath": false,
+      "economyWhitelist": ["deepseek-v4.1-flash"]
+    }
+  },
+  "gates": [
+    {
+      "id": "g-security",
+      "priority": 300,
+      "detect": { "kind": "requiresAny", "value": ["security_audit", "vuln_scan"] },
+      "owner": "glm-5.3",
+      "requires": "security_audit",
+      "block": ["deepseek-v4.1-flash", "kimi-k3.1-pro", "qwen-3.8-max", "doubao-seed-2.1"],
+      "review": "glm-5.3",
+      "reviewForced": true,
+      "reason": "安全类任务：全档位强制 GLM，极速档也不例外（安全不参与提速）"
+    },
+    {
+      "id": "g-secret",
+      "priority": 200,
+      "detect": { "kind": "pathMatch", "value": "(^|[/\\\\])(\\.env|secrets?|credentials?|keys?)([/\\\\.]|$)|(\\.pem$)|(\\.key$)" },
+      "owner": null,
+      "requires": null,
+      "block": [],
+      "review": "glm-5.3",
+      "reviewForced": true,
+      "reason": "触及密钥/凭证：不改变归属，但强制 GLM 复核，任何档位不可跳过"
+    },
+    {
+      "id": "g-video",
+      "priority": 100,
+      "detect": {
+        "kind": "any",
+        "value": [
+          { "kind": "mimePrefix", "value": "video/" },
+          { "kind": "requiresAny", "value": ["video_in"] }
+        ]
+      },
+      "owner": "qwen-3.8-max",
+      "requires": "video_in",
+      "block": ["deepseek-v4.1-flash", "kimi-k3.1-pro", "glm-5.3"],
+      "reason": "视频输入：仅 Qwen 与豆包具备，按 ★ 表归 Qwen"
+    },
+    {
+      "id": "g-audio",
+      "priority": 99,
+      "detect": {
+        "kind": "any",
+        "value": [
+          { "kind": "mimePrefix", "value": "audio/" },
+          { "kind": "requiresAny", "value": ["audio_in"] }
+        ]
+      },
+      "owner": "spark-x2.6",
+      "requires": "audio_in",
+      "block": ["deepseek-v4.1-flash", "kimi-k3.1-pro", "glm-5.3", "qwen-3.8-max", "doubao-seed-2.1"],
+      "reason": "音频输入：由讯飞星火 X2.6 承接，其他五个模型一律不得承接"
+    },
+    {
+      "id": "g-image-gen",
+      "priority": 98,
+      "detect": { "kind": "requiresAny", "value": ["image_gen", "video_gen", "audio_gen"] },
+      "owner": "minimax-h3",
+      "requires": "image_gen",
+      "block": ["deepseek-v4.1-flash", "kimi-k3.1-pro", "glm-5.3", "qwen-3.8-max", "doubao-seed-2.1"],
+      "reason": "生成类任务：五个核心模型都不具备，走外接生成位"
+    },
+    {
+      "id": "g-gui",
+      "priority": 97,
+      "detect": { "kind": "toolsAny", "value": ["gui.", "computer.", "screen."] },
+      "owner": "doubao-seed-2.1",
+      "requires": "gui_control",
+      "block": ["deepseek-v4.1-flash", "kimi-k3.1-pro", "glm-5.3", "qwen-3.8-max"],
+      "reason": "GUI/电脑操作：仅豆包具备"
+    },
+    {
+      "id": "g-3d",
+      "priority": 96,
+      "detect": { "kind": "requiresAny", "value": ["3d_out", "cad"] },
+      "owner": "kimi-k3.1-pro",
+      "requires": "3d_out",
+      "block": ["deepseek-v4.1-flash", "glm-5.3", "qwen-3.8-max", "doubao-seed-2.1"],
+      "reason": "3D/CAD：MiMo 移除后仅 Kimi 具备，属单点能力"
+    },
+    {
+      "id": "g-embodied",
+      "priority": 95,
+      "detect": { "kind": "requiresAny", "value": ["embodied"] },
+      "owner": null,
+      "external": true,
+      "reason": "具身/机器人控制：MiMo 移除后无模型可承接，需外接"
+    }
+  ]
+}

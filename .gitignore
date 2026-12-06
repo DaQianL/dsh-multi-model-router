@@ -1,0 +1,27 @@
+# 依赖
+node_modules/
+pnpm-lock.yaml
+package-lock.json
+
+# 构建与打包产物
+dist/
+*.tgz
+*.zip
+
+# 运行时数据（绝不能提交：里面有密钥、日志、调用记录）
+settings.json
+daemon.json
+calls.jsonl
+decisions.jsonl
+tasks.jsonl
+*.log
+
+# 本地备份
+*.bak
+*.bak-*
+*.orig
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
